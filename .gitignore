@@ -1,0 +1,8 @@
+node_modules
+dist
+scripts/.frames
+.env.local
+# raw phone videos (115 MB); trimmed versions live in public/media/video
+assets/videos
+.impeccable
+.claude

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeWithSreeja | Sreeja, singer</title>
+  <meta name="description" content="VibeWithSreeja: Sreeja sings film songs and covers, shared as reels and YouTube Shorts." />
+  <meta name="theme-color" content="#F3EEF8" />
+  <!-- Link previews (WhatsApp, Instagram, X, iMessage). After deploying, set VITE_SITE_URL in .env to the live address. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="VibeWithSreeja" />
+  <meta property="og:description" content="Sreeja sings film songs and covers, shared as reels and YouTube Shorts." />
+  <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="%VITE_SITE_URL%/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VibeWithSreeja" />
+  <meta name="twitter:description" content="Sreeja sings film songs and covers, shared as reels and YouTube Shorts." />
+  <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,50..150,100..900;1,50..150,100..900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    // Apply saved or system theme before first paint to avoid a flash
+    (function () {
+      // a visitor's own pick wins; otherwise Dream by day, Neon after sunset (approx. 6:30 pm to 6 am)
+      var t = localStorage.getItem('vws-theme');
+      if (!t) { var d = new Date(), h = d.getHours() + d.getMinutes() / 60; t = h >= 6 && h < 18.5 ? 'dream' : 'neon'; }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- The gold flower motif from her dupatta, reused across the site -->
+    <symbol id="buti" viewBox="0 0 40 40">
+      <g fill="currentColor">
+        <ellipse cx="20" cy="9" rx="4.6" ry="8" />
+        <ellipse cx="20" cy="31" rx="4.6" ry="8" />
+        <ellipse cx="9" cy="20" rx="8" ry="4.6" />
+        <ellipse cx="31" cy="20" rx="8" ry="4.6" />
+        <ellipse cx="12.2" cy="12.2" rx="4" ry="7" transform="rotate(-45 12.2 12.2)" />
+        <ellipse cx="27.8" cy="27.8" rx="4" ry="7" transform="rotate(-45 27.8 27.8)" />
+        <ellipse cx="27.8" cy="12.2" rx="4" ry="7" transform="rotate(45 27.8 12.2)" />
+        <ellipse cx="12.2" cy="27.8" rx="4" ry="7" transform="rotate(45 12.2 27.8)" />
+      </g>
+      <circle cx="20" cy="20" r="4.4" fill="var(--bg)" />
+      <circle cx="20" cy="20" r="2.2" fill="currentColor" />
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="loader__buti"><use href="#buti" /></svg>
+      <p class="loader__name">VibeWithSreeja</p>
+      <div class="loader__bar"><span></span></div>
+    </div>
+    <svg class="loader__curve" viewBox="0 0 1000 120" preserveAspectRatio="none">
+      <path d="M0,0 L1000,0 L1000,0 Q500,0 0,0 Z" />
+    </svg>
+  </div>
+
+  <canvas class="ribbon" aria-hidden="true"></canvas>
+  <div class="texture" aria-hidden="true"></div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+  </div>
+
+  <header class="nav">
+    <a href="#top" class="nav__logo" data-magnetic aria-label="VibeWithSreeja, back to top">
+      <svg><use href="#buti" /></svg>
+      <span>VibeWithSreeja</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#reels">Reels</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-magnetic aria-label="Switch to neon theme">
+      <span class="theme-toggle__track">
+        <span class="theme-toggle__knob"><svg><use href="#buti" /></svg></span>
+      </span>
+      <span class="theme-toggle__text"><span data-for="dream">Dream</span><span data-for="neon">Neon</span></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <h1 class="hero__title" aria-label="VibeWithSreeja">
+        <span class="hero__line" data-kinetic>Vibe</span>
+        <span class="hero__line hero__line--in" data-kinetic>With</span>
+        <span class="hero__line" data-kinetic>Sreeja</span>
+      </h1>
+
+      <figure class="hero__frame" data-tilt>
+        <div class="hero__frame-inner">
+          <video class="hero__video" src="/media/video/hero.mp4" poster="/media/img/wall-lean-720.webp" muted loop playsinline autoplay preload="auto"></video>
+        </div>
+        <figcaption class="hero__tag"><svg><use href="#buti" /></svg>Singing now</figcaption>
+      </figure>
+
+      <div class="hero__foot">
+        <p class="hero__intro">Hi, I'm Sreeja. I sing film songs and covers, film the odd monsoon walk, and share it all as reels and Shorts.</p>
+        <div class="hero__ctas">
+          <a href="#reels" class="btn btn--solid" data-magnetic><span>Watch reels</span></a>
+          <a href="https://youtube.com/@sreeja.p7734" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic><span>Subscribe on YouTube</span></a>
+        </div>
+        <button class="switch hero__tilt" type="button" role="switch" aria-checked="false" data-tilt-toggle hidden>
+          <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+          <span class="hero__tilt-label">Tilt effect</span>
+        </button>
+      </div>
+
+      <div class="hero__scroll" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__row" data-dir="1">
+        <div class="marquee__track">
+          <span>Film songs</span><svg><use href="#buti" /></svg><span>Covers</span><svg><use href="#buti" /></svg><span>Unplugged</span><svg><use href="#buti" /></svg><span>Monsoon reels</span><svg><use href="#buti" /></svg><span>Late-night Shorts</span><svg><use href="#buti" /></svg>
+        </div>
+      </div>
+      <div class="marquee__row marquee__row--alt" data-dir="-1">
+        <div class="marquee__track">
+          <span>Sing along</span><svg><use href="#buti" /></svg><span>Hum along</span><svg><use href="#buti" /></svg><span>Vibe along</span><svg><use href="#buti" /></svg><span>Sing along</span><svg><use href="#buti" /></svg><span>Hum along</span><svg><use href="#buti" /></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <div class="about__pin">
+        <div class="about__text">
+          <h2 class="about__heading">Meet Sreeja</h2>
+          <p class="about__statement" data-words>Some songs are meant to be shared. Mine usually start as a hum on a rainy afternoon and end up as a reel on your feed. Film songs, old favourites, new covers, sung the way they feel to me.</p>
+          <ul class="about__facts">
+            <li><svg><use href="#buti" /></svg>Reels on Instagram as <a href="https://www.instagram.com/vibewithsreejaa" target="_blank" rel="noopener">@vibewithsreejaa</a></li>
+            <li><svg><use href="#buti" /></svg>Shorts on YouTube as <a href="https://youtube.com/@sreeja.p7734" target="_blank" rel="noopener">@sreeja.p7734</a></li>
+          </ul>
+        </div>
+        <div class="about__deck" aria-label="Photos of Sreeja">
+          <figure class="deck-card"><img src="/media/img/pink-green-720.webp" alt="Sreeja smiling in a pink kurta with a green dupatta" /></figure>
+          <figure class="deck-card"><img src="/media/img/dupatta-twirl-720.webp" alt="Sreeja holding out her purple dupatta" /></figure>
+          <figure class="deck-card"><img src="/media/img/wall-lean-720.webp" alt="Sreeja leaning on a grey stone wall in purple" /></figure>
+          <figure class="deck-card"><img src="/media/img/portrait-smile-720.webp" alt="Portrait of Sreeja smiling in a purple kurta" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- REELS -->
+    <section class="reels" id="reels">
+      <div class="reels__pin">
+        <div class="reels__head">
+          <h2 class="reels__title">Reels</h2>
+          <p class="reels__hint">Tap any reel to watch it with sound.</p>
+        </div>
+        <div class="reels__track"></div>
+        <div class="reels__progress" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <!-- MONSOON: scroll-played spin + rain -->
+    <section class="monsoon" id="monsoon" aria-label="Sreeja dancing in the rain">
+      <div class="monsoon__pin">
+        <div class="monsoon__stage">
+          <canvas class="monsoon__frames" role="img" aria-label="Sreeja spinning in the rain on a wet court"></canvas>
+          <div class="monsoon__shade" aria-hidden="true"></div>
+        </div>
+        <p class="monsoon__line monsoon__line--a">Some songs only</p>
+        <p class="monsoon__line monsoon__line--b">make sense in the rain.</p>
+        <canvas class="monsoon__rain" aria-hidden="true"></canvas>
+        <div class="monsoon__load" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery" id="gallery">
+      <div class="gallery__head">
+        <h2 class="gallery__title">Off the mic</h2>
+        <div class="gallery__meta">
+          <p class="gallery__hint">Drag, swipe or scroll to look around.</p>
+          <button class="switch" type="button" role="switch" aria-checked="true" data-liquid-toggle hidden>
+            <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+            <span>Liquid effect</span>
+          </button>
+        </div>
+      </div>
+      <div class="gallery__strip" tabindex="0" aria-label="Photo gallery. Use left and right arrow keys to move.">
+      </div>
+    </section>
+
+    <!-- FOLLOW -->
+    <section class="follow" id="follow">
+      <h2 class="follow__title">Follow along</h2>
+      <ul class="follow__list">
+        <li>
+          <a class="follow__row" href="https://www.instagram.com/vibewithsreejaa" target="_blank" rel="noopener" data-preview="/media/img/monsoon-umbrella-720.webp">
+            <span class="follow__fill" aria-hidden="true"></span>
+            <span class="follow__name">Instagram</span>
+            <span class="follow__handle">@vibewithsreejaa</span>
+          </a>
+        </li>
+        <li>
+          <a class="follow__row" href="https://youtube.com/@sreeja.p7734" target="_blank" rel="noopener" data-preview="/media/img/waterfall-720.webp">
+            <span class="follow__fill" aria-hidden="true"></span>
+            <span class="follow__name">YouTube</span>
+            <span class="follow__handle">@sreeja.p7734</span>
+          </a>
+        </li>
+      </ul>
+      <div class="follow__preview" aria-hidden="true"><img src="/media/img/monsoon-umbrella-720.webp" alt="" /></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+      <h2 class="contact__title" data-kinetic-soft>Want Sreeja at your event?</h2>
+      <p class="contact__lede">For performances, collaborations and brand work, get in touch. She usually replies within a couple of days.</p>
+      <div class="contact__cards">
+        <!-- EDIT: replace with the real email -->
+        <div class="contact__card">
+          <span class="contact__label">Email</span>
+          <a class="contact__value" href="mailto:hello@vibewithsreeja.com">hello@vibewithsreeja.com</a>
+          <button class="contact__copy" type="button" data-copy="hello@vibewithsreeja.com">Copy email</button>
+        </div>
+        <!-- EDIT: replace with the real phone number -->
+        <div class="contact__card">
+          <span class="contact__label">Phone</span>
+          <a class="contact__value" href="tel:+919876543210">+91 98765 43210</a>
+          <button class="contact__copy" type="button" data-copy="+91 98765 43210">Copy number</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__name" aria-label="VibeWithSreeja">VibeWithSreeja</p>
+    <div class="footer__bar">
+      <span>© 2026 VibeWithSreeja</span>
+      <a href="#top" data-magnetic>Back to top</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Reel player" hidden>
+    <div class="lightbox__bg"></div>
+    <div class="lightbox__media">
+      <video controls playsinline></video>
+    </div>
+    <p class="lightbox__caption"></p>
+    <button class="lightbox__close" type="button" data-magnetic>Close</button>
+  </div>
+</body>
+</html>
