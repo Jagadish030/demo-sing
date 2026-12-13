@@ -5,10 +5,17 @@ Two complete themes (Dream and Neon), a WebGL silk ribbon, a scroll-played monso
 
 ## Run it
 
+Double-click **Open site.cmd**. It installs what's needed the first time, then opens the site in your browser.
+Keep that window open while you look at the site; close it to stop.
+
+Or from a terminal:
+
 ```
 npm install
 npm run dev
 ```
+
+Opening `index.html` directly does not work: the page is source code that the dev server (Vite) assembles on the fly.
 
 ## Edit content
 
@@ -18,5 +25,5 @@ npm run dev
 
 ## Media scripts
 
-- `npm run media` trims the raw videos in `assets/videos` (not committed) into reels, the hero loop and the monsoon frames
+- `npm run media` trims the raw videos in `assets/videos` into reels, the hero loop and the monsoon frames
 - `npm run og` rebuilds the link preview image
