@@ -1,5 +1,7 @@
 # VibeWithSreeja
 
+Live site: https://jagadish030.github.io/demo-sing/
+
 A motion-heavy personal site for Sreeja, a singer sharing reels and YouTube Shorts.
 Two complete themes (Dream and Neon), a WebGL silk ribbon, a scroll-played monsoon scene, liquid photos and more.
 
@@ -21,7 +23,11 @@ Opening `index.html` directly does not work: the page is source code that the de
 
 - Email and phone: `index.html`, search for `EDIT`
 - Reel titles and gallery captions: top of `src/main.js`
-- Link preview address: set `VITE_SITE_URL` in `.env` to the live site address, then `npm run build`
+- Link preview address: `VITE_SITE_URL` in `.env` (already set to the GitHub Pages address)
+
+## Publishing
+
+Every push to `main` rebuilds and publishes the site to GitHub Pages automatically (see `.github/workflows/deploy.yml`). It takes about a minute.
 
 ## Media scripts
 

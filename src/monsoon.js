@@ -2,7 +2,7 @@
 // with a rain layer that thickens as the scene takes over the screen.
 
 const FRAME_COUNT = 96;
-const framePath = (i) => `/media/seq/${String(i + 1).padStart(3, '0')}.webp`;
+const framePath = (i) => `${import.meta.env.BASE_URL}media/seq/${String(i + 1).padStart(3, '0')}.webp`;
 
 export function createSequence(canvas, { mobile = false, onProgress } = {}) {
   const ctx = canvas.getContext('2d');

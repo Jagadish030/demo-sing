@@ -31,6 +31,8 @@ const GALLERY = [
 /* ============================================================ */
 
 const root = document.documentElement;
+// works both locally (/) and on GitHub Pages (/demo-sing/)
+const asset = (p) => import.meta.env.BASE_URL + p.replace(/^\//, '');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const isMobile = matchMedia('(max-width: 860px)').matches;
@@ -371,7 +373,7 @@ REELS.forEach((r, i) => {
   b.dataset.index = i;
   b.setAttribute('aria-label', `Play reel: ${r.title}`);
   b.innerHTML = `
-    <video src="${r.src}" poster="${r.poster}" muted loop playsinline preload="metadata"${r.focus ? ` style="object-position:${r.focus}"` : ''}></video>
+    <video src="${asset(r.src)}" poster="${asset(r.poster)}" muted loop playsinline preload="metadata"${r.focus ? ` style="object-position:${r.focus}"` : ''}></video>
     <span class="reel__play" aria-hidden="true">${playIcon}</span>
     <span class="reel__meta"><span class="reel__title">${r.title}</span><span class="reel__len"></span></span>`;
   const v = b.querySelector('video');
@@ -548,8 +550,8 @@ function openReel(card) {
   const ratio = prev.videoWidth ? prev.videoWidth / prev.videoHeight : 9 / 16;
   const from = card.getBoundingClientRect();
   lbFrom = card;
-  lbVideo.src = r.src;
-  lbVideo.poster = r.poster;
+  lbVideo.src = asset(r.src);
+  lbVideo.poster = asset(r.poster);
   lbVideo.currentTime = prev.currentTime || 0;
   lbCaption.textContent = r.title;
   lb.hidden = false;
@@ -626,7 +628,7 @@ strip.dataset.cursor = 'Drag';
 GALLERY.forEach((g) => {
   const f = document.createElement('figure');
   f.className = 'g-item';
-  f.innerHTML = `<div class="g-item__img"><img src="/media/img/${g.img}-720.webp" alt="${g.alt}" draggable="false" loading="lazy"></div>
+  f.innerHTML = `<div class="g-item__img"><img src="${asset(`/media/img/${g.img}-720.webp`)}" alt="${g.alt}" draggable="false" loading="lazy"></div>
     <figcaption><svg><use href="#buti"/></svg>${g.caption}</figcaption>`;
   strip.appendChild(f);
 });
@@ -701,7 +703,7 @@ if (finePointer && !reduced) {
   }, { passive: true });
   $$('.follow__row').forEach((row) => {
     row.addEventListener('pointerenter', () => {
-      previewImg.src = row.dataset.preview;
+      previewImg.src = asset(row.dataset.preview);
       gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' });
     });
     row.addEventListener('pointerleave', () => gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.35 }));
