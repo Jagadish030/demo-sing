@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dream">
+<html lang="en" data-theme="dream" data-variant="v2">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,9 +30,10 @@
       var t = localStorage.getItem('vws-theme');
       if (!t) { var d = new Date(), h = d.getHours() + d.getMinutes() / 60; t = h >= 6 && h < 18.5 ? 'dream' : 'neon'; }
       document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('vws-mood') === 'monsoon' && t === 'neon') document.documentElement.dataset.mood = 'monsoon';
     })();
   </script>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/v2.js"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -86,6 +87,7 @@
       <a href="#gallery">Gallery</a>
       <a href="#contact">Contact</a>
     </nav>
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i aria-hidden="true"></i><span>Menu</span></button>
     <button class="theme-toggle" type="button" data-magnetic aria-label="Switch to neon theme">
       <span class="theme-toggle__track">
         <span class="theme-toggle__knob"><svg><use href="#buti" /></svg></span>
@@ -116,10 +118,18 @@
           <a href="#reels" class="btn btn--solid" data-magnetic><span>Watch reels</span></a>
           <a href="https://youtube.com/@sreeja.p7734" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic><span>Subscribe on YouTube</span></a>
         </div>
-        <button class="switch hero__tilt" type="button" role="switch" aria-checked="false" data-tilt-toggle hidden>
-          <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
-          <span class="hero__tilt-label">Tilt effect</span>
-        </button>
+        <div class="hero__extras">
+          <button class="mic" type="button" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span class="mic__label">Hum to the ribbon</span>
+            <span class="mic__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button class="switch hero__tilt" type="button" role="switch" aria-checked="false" data-tilt-toggle hidden>
+            <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+            <span class="hero__tilt-label">Tilt effect</span>
+          </button>
+          <p class="mic__note">Your mic is only used live, in your browser. Nothing is recorded or sent anywhere.</p>
+        </div>
       </div>
 
       <div class="hero__scroll" aria-hidden="true"><span></span></div>
@@ -251,6 +261,25 @@
       <a href="#top" data-magnetic>Back to top</a>
     </div>
   </footer>
+
+  <!-- Phone menu -->
+  <div class="menu" id="menu" hidden>
+    <figure class="menu__photo" aria-hidden="true"><img src="/media/img/portrait-smile-720.webp" alt="" /></figure>
+    <ul class="menu__list">
+      <li><a class="menu__link" href="#about" data-photo="/media/img/portrait-smile-720.webp">About</a></li>
+      <li><a class="menu__link" href="#reels" data-photo="/media/video/reel-1.webp">Reels</a></li>
+      <li><a class="menu__link" href="#monsoon" data-photo="/media/img/monsoon-umbrella-720.webp">Monsoon</a></li>
+      <li><a class="menu__link" href="#gallery" data-photo="/media/img/waterfall-720.webp">Gallery</a></li>
+      <li><a class="menu__link" href="#contact" data-photo="/media/img/pink-green-720.webp">Contact</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a href="https://www.instagram.com/vibewithsreejaa" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://youtube.com/@sreeja.p7734" target="_blank" rel="noopener">YouTube</a>
+    </div>
+  </div>
+
+  <button class="mic-float" type="button"><span class="mic__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Listening, tap to stop</button>
+  <p class="toast" role="status" hidden></p>
 
   <!-- Lightbox -->
   <div class="lightbox" role="dialog" aria-modal="true" aria-label="Reel player" hidden>

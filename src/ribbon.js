@@ -69,6 +69,8 @@ const fragment = /* glsl */ `
   uniform vec3  uNeonB;
   uniform float uAlpha;
   uniform float uAudio;
+  uniform float uPresence;  // gentle extra visibility (v2 hum mode)
+  uniform float uAlt;       // 0 = normal palette, 1 = Monsoon teal/silver
   varying vec2  vUv;
   varying float vFacing;
   varying float vTwist;
@@ -85,14 +87,16 @@ const fragment = /* glsl */ `
     float weave = 0.94 + 0.06 * sin(vUv.y * 180.0);
     dream *= weave;
     float side = smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
-    float dreamA = side * (0.30 + 0.35 * abs(vFacing) + uAudio * 0.25) * uAlpha;
+    float dreamA = side * (0.30 + 0.35 * abs(vFacing) + uAudio * 0.25 + uPresence * 0.18) * uAlpha;
 
     // Neon: bright core with a soft glow falloff
     float d = abs(vUv.y - 0.5) * 2.0;
     float core = smoothstep(0.16, 0.0, d);
     float glow = exp(-d * 4.2) * 0.75;
     vec3 neonCol = mix(uNeonA, uNeonB, 0.5 + 0.5 * sin(vUv.x * 5.0 + uTime * 0.6));
-    vec3 neon = (neonCol * glow + vec3(1.0, 0.92, 1.0) * core) * (1.0 + uAudio * 1.4);
+    vec3 altCol = mix(vec3(0.25, 0.76, 0.79), vec3(0.78, 0.86, 0.9), 0.5 + 0.5 * sin(vUv.x * 4.0 + uTime * 0.5));
+    neonCol = mix(neonCol, altCol, uAlt);
+    vec3 neon = (neonCol * glow + mix(vec3(1.0, 0.92, 1.0), vec3(0.9, 1.0, 1.0), uAlt) * core) * (1.0 + uAudio * 1.4 + uPresence * 0.35);
     float neonA = clamp(glow + core, 0.0, 1.0);
 
     vec3 col = mix(dream, neon, uTheme);
@@ -130,7 +134,7 @@ export function createRibbon(canvas, { reduced = false } = {}) {
         uTime: { value: 0 }, uTheme: { value: 0 }, uVel: { value: 0 }, uScroll: { value: 0 },
         uMouse: { value: new Vector2(0, 0) }, uAspect: { value: 1 },
         uPhase: { value: s.phase }, uAmp: { value: s.amp }, uWidth: { value: s.width }, uY: { value: s.y },
-        uAlpha: { value: s.alpha }, uAudio: { value: 0 }, uFocus: { value: 0 },
+        uAlpha: { value: s.alpha }, uAudio: { value: 0 }, uFocus: { value: 0 }, uPresence: { value: 0 }, uAlt: { value: 0 },
         uDreamA: { value: new Color(s.dream[0]) }, uDreamB: { value: new Color(s.dream[1]) }, uDreamC: { value: new Color(s.dream[2]) },
         uNeonA: { value: new Color(s.neon[0]) }, uNeonB: { value: new Color(s.neon[1]) },
       },
@@ -141,7 +145,7 @@ export function createRibbon(canvas, { reduced = false } = {}) {
     return m;
   });
 
-  const state = { theme: 0, targetTheme: 0, vel: 0, scroll: 0, mouse: new Vector2(), mouseT: new Vector2(), running: true, audio: 0, audioT: 0, focus: 0, focusT: 0 };
+  const state = { theme: 0, targetTheme: 0, vel: 0, scroll: 0, mouse: new Vector2(), mouseT: new Vector2(), running: true, audio: 0, audioT: 0, focus: 0, focusT: 0, presence: 0, presenceT: 0, alt: 0, altT: 0 };
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -168,6 +172,8 @@ export function createRibbon(canvas, { reduced = false } = {}) {
     state.vel *= 0.92;
     state.audio += (state.audioT - state.audio) * Math.min(dt * (state.audioT > state.audio ? 18 : 6), 1);
     state.focus += (state.focusT - state.focus) * Math.min(dt * 2.5, 1);
+    state.presence += (state.presenceT - state.presence) * Math.min(dt * 2, 1);
+    state.alt += (state.altT - state.alt) * Math.min(dt * 2.5, 1);
 
     meshes.forEach((m) => {
       const u = m.material.uniforms;
@@ -178,6 +184,8 @@ export function createRibbon(canvas, { reduced = false } = {}) {
       u.uMouse.value.copy(state.mouse);
       u.uAudio.value = state.audio;
       u.uFocus.value = state.focus;
+      u.uPresence.value = state.presence;
+      u.uAlt.value = state.alt;
       const blend = state.theme > 0.5 ? AdditiveBlending : NormalBlending;
       if (m.material.blending !== blend) { m.material.blending = blend; m.material.needsUpdate = true; }
     });
@@ -199,6 +207,8 @@ export function createRibbon(canvas, { reduced = false } = {}) {
       if (reduced) requestAnimationFrame(frame);
     },
     setAudio(level) { state.audioT = level; },
+    setPresence(v) { state.presenceT = v; },
+    setAlt(on) { state.altT = on ? 1 : 0; },
     setFocus(on) { state.focusT = on ? 1 : 0; },
     setPointer(x, y) { state.mouseT.set(x, y); },
     setScroll(progress, velocity) {

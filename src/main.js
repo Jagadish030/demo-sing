@@ -5,8 +5,12 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createSequence, createRain } from './monsoon.js';
 import { createTilt } from './tilt.js';
+import { setupRing } from './v2/ring.js';
+import { createParticleName } from './v2/particles.js';
 
 gsap.registerPlugin(ScrollTrigger);
+// phones: the address bar showing/hiding must not re-measure pinned sections mid-scroll
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /* ===================== EDITABLE CONTENT ===================== */
 // Reels shown in the horizontal strip. Files live in public/media/video.
@@ -39,6 +43,8 @@ const isMobile = matchMedia('(max-width: 860px)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const cssVar = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+// v2.html sets data-variant="v2": same site plus the new features. index.html is untouched by them.
+const V2 = root.dataset.variant === 'v2';
 
 /* ---------- helpers ---------- */
 function splitChars(el, { mask = false } = {}) {
@@ -79,6 +85,7 @@ function loadRibbon() {
     try {
       ribbon = createRibbon($('.ribbon'), { reduced });
       ribbon.setTheme(root.dataset.theme, true);
+      ribbon.setAlt(root.dataset.mood === 'monsoon');
       requestAnimationFrame(() => $('.ribbon').classList.add('is-ready'));
     } catch (e) { $('.ribbon').remove(); }
   }).catch(() => $('.ribbon').remove());
@@ -128,34 +135,37 @@ const toggle = $('.theme-toggle');
 const themeMeta = $('meta[name="theme-color"]');
 function syncToggleLabel() {
   const t = root.dataset.theme;
-  toggle.setAttribute('aria-label', t === 'neon' ? 'Switch to dream theme' : 'Switch to neon theme');
-  themeMeta.setAttribute('content', t === 'neon' ? '#0E0716' : '#F3EEF8');
+  const monsoon = root.dataset.mood === 'monsoon';
+  toggle.setAttribute('aria-label', monsoon ? 'Leave the Monsoon theme' : t === 'neon' ? 'Switch to dream theme' : 'Switch to neon theme');
+  themeMeta.setAttribute('content', monsoon ? '#0B1B20' : t === 'neon' ? '#0E0716' : '#F3EEF8');
 }
 syncToggleLabel();
 
-function applyTheme(next) {
+function applyTheme(next, mood = null) {
   root.dataset.theme = next;
   localStorage.setItem('vws-theme', next);
+  if (mood) { root.dataset.mood = mood; localStorage.setItem('vws-mood', mood); }
+  else { delete root.dataset.mood; localStorage.removeItem('vws-mood'); }
   syncToggleLabel();
   ribbon?.setTheme(next);
+  ribbon?.setAlt(mood === 'monsoon');
   rain?.setTheme(next);
   liquid?.setTheme(next);
   fitFooterName();
   readKineticVars();
+  particleName?.resample();
+  document.dispatchEvent(new CustomEvent('vws:theme', { detail: { theme: next, mood } }));
 }
-toggle.addEventListener('click', (e) => {
-  const next = root.dataset.theme === 'neon' ? 'dream' : 'neon';
-  const r = toggle.getBoundingClientRect();
-  const x = e.clientX || r.left + r.width / 2;
-  const y = e.clientY || r.top + r.height / 2;
+// whole-page circular reveal from (x, y)
+function switchTheme(next, x, y, mood = null) {
   if (!document.startViewTransition || reduced) {
-    applyTheme(next);
+    applyTheme(next, mood);
     ScrollTrigger.refresh();
     return;
   }
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   root.classList.add('is-switching');
-  const vt = document.startViewTransition(() => applyTheme(next));
+  const vt = document.startViewTransition(() => applyTheme(next, mood));
   vt.ready.catch(() => {});
   vt.ready.then(() => {
     root.animate(
@@ -167,12 +177,18 @@ toggle.addEventListener('click', (e) => {
     root.classList.remove('is-switching');
     ScrollTrigger.refresh();
   });
+}
+toggle.addEventListener('click', (e) => {
+  // from the hidden Monsoon theme the toggle always returns to Dream
+  const next = root.dataset.mood ? 'dream' : root.dataset.theme === 'neon' ? 'dream' : 'neon';
+  const r = toggle.getBoundingClientRect();
+  switchTheme(next, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
 });
 
 /* ---------- hero: kinetic name ---------- */
 const heroLines = $$('.hero__line');
 const heroChars = heroLines.flatMap((l) => splitChars(l, { mask: true }));
-const kin = { baseW: 0, baseD: 0, peakW: 0, peakD: 0 };
+const kin = { baseW: 0, baseD: 0, peakW: 0, peakD: 0, hold: false };
 function readKineticVars() {
   kin.baseW = cssVar('--d-wght'); kin.baseD = cssVar('--d-wdth');
   kin.peakW = cssVar('--d-peak-wght'); kin.peakD = cssVar('--d-peak-wdth');
@@ -191,7 +207,7 @@ new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }).observe
 if (!reduced) {
   let tt = 0;
   gsap.ticker.add((time, dt) => {
-    if (!heroVisible) return;
+    if (!heroVisible || kin.hold) return;
     tt += dt / 1000;
     let px = pointer.x, py = pointer.y;
     // touch screens: a slow wandering "virtual finger" keeps the letters breathing
@@ -227,6 +243,22 @@ if (!reduced && finePointer) {
   }, { passive: true });
 }
 
+/* ---------- v2: hero name made of particles ---------- */
+const particleName = V2 && !reduced
+  ? createParticleName({
+    hero, title: $('.hero__title'), lines: heroLines, cssVar, mobile: isMobile,
+    // pause the breathing letters while particles stand in for them, so both shapes match exactly
+    hold(on, { reset = false } = {}) {
+      kin.hold = on;
+      if (on && reset) heroChars.forEach((c) => {
+        c._w = kin.baseW; c._d = kin.baseD;
+        c.style.fontVariationSettings = `'wght' ${kin.baseW}, 'wdth' ${kin.baseD}`;
+      });
+    },
+  })
+  : null;
+if (particleName) $('.hero__title').classList.add('is-particle-hidden');
+
 /* ---------- preloader + intro ---------- */
 document.body.classList.add('is-loading');
 lenis?.stop();
@@ -261,7 +293,9 @@ ready.then(() => {
     .fromTo('.loader__curve path', { attr: { d: 'M0,0 L1000,0 L1000,0 Q500,0 0,0 Z' } },
       { attr: { d: 'M0,0 L1000,0 L1000,0 Q500,120 0,0 Z' }, duration: 0.55, ease: 'power2.in' }, '<')
     .to('.loader__curve path', { attr: { d: 'M0,0 L1000,0 L1000,0 Q500,0 0,0 Z' }, duration: 0.55, ease: 'power2.out' }, '>')
-    .from(heroChars, { yPercent: 115, rotation: 10, duration: 1.2, ease: 'expo.out', stagger: 0.035 }, '-=.75')
+    .add(particleName
+      ? gsap.timeline().call(() => { particleName.reveal(); })
+      : gsap.from(heroChars, { yPercent: 115, rotation: 10, duration: 1.2, ease: 'expo.out', stagger: 0.035 }), '-=.75')
     .from('.hero__frame-inner', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' }, '<.1')
     .from('.hero__video', { scale: 1.5, duration: 1.8, ease: 'expo.out' }, '<.3')
     .from('.hero__tag', { scale: 0, rotation: -30, duration: 0.9, ease: 'back.out(2)' }, '<.6')
@@ -315,8 +349,9 @@ mm.add({ motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width
 
   const aboutTl = gsap.timeline({
     scrollTrigger: {
-      trigger: '.about', start: desktop ? 'top top' : 'top 70%', end: desktop ? '+=170%' : 'bottom 40%',
-      scrub: 0.8, pin: desktop ? '.about__pin' : false,
+      // pinned on every screen size: the section holds still until every photo has peeled off and the text is lit
+      trigger: '.about', start: 'top top', end: desktop ? '+=170%' : '+=220%',
+      scrub: 0.8, pin: '.about__pin', anticipatePin: 1,
     },
   });
   aboutTl.to(words, { opacity: 1, stagger: 0.1, ease: 'none', duration: 0.4 }, 0);
@@ -391,9 +426,10 @@ const vio = new IntersectionObserver((entries) => {
     else v.pause();
   });
 }, { threshold: 0.55 });
-reelEls.forEach((el) => vio.observe(el));
+if (!V2) reelEls.forEach((el) => vio.observe(el));
+if (V2) setupRing({ section: $('.reels'), track, cards: reelEls, mm, lenis, finePointer });
 
-mm.add('(prefers-reduced-motion: no-preference)', () => {
+if (!V2) mm.add('(prefers-reduced-motion: no-preference)', () => {
   const dist = () => Math.max(track.scrollWidth - innerWidth, 0);
   const skew = gsap.quickTo(reelEls, 'skewX', { duration: 0.5, ease: 'power3' });
   const rot = gsap.quickTo(reelEls, 'rotationY', { duration: 0.6, ease: 'power3' });
@@ -695,19 +731,33 @@ const previewImg = $('img', preview);
 if (finePointer && !reduced) {
   const px = gsap.quickTo(preview, 'x', { duration: 0.6, ease: 'power3' });
   const py = gsap.quickTo(preview, 'y', { duration: 0.6, ease: 'power3' });
-  let lx = 0;
+  let lx = 0, shown = null;
+  // show/hide always replace each other, so a quick in-and-out can't leave the photo stuck on
+  const showPreview = (row) => {
+    if (shown === row) return;
+    shown = row;
+    previewImg.src = asset(row.dataset.preview);
+    gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)', overwrite: 'auto' });
+  };
+  const hidePreview = () => {
+    if (!shown) return;
+    shown = null;
+    gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+  };
   addEventListener('pointermove', (e) => {
     px(e.clientX); py(e.clientY);
     gsap.to(preview, { rotation: gsap.utils.clamp(-15, 15, (e.clientX - lx) * 0.8), duration: 0.5, overwrite: 'auto' });
     lx = e.clientX;
+    // safety net: whatever events were missed, the photo only shows over a row
+    const row = e.target.closest?.('.follow__row');
+    if (row) showPreview(row); else hidePreview();
   }, { passive: true });
   $$('.follow__row').forEach((row) => {
-    row.addEventListener('pointerenter', () => {
-      previewImg.src = asset(row.dataset.preview);
-      gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' });
-    });
-    row.addEventListener('pointerleave', () => gsap.to(preview, { autoAlpha: 0, scale: 0.6, duration: 0.35 }));
+    row.addEventListener('pointerenter', () => showPreview(row));
+    row.addEventListener('pointerleave', hidePreview);
   });
+  addEventListener('scroll', () => { if (shown && !shown.matches(':hover')) hidePreview(); }, { passive: true });
+  document.addEventListener('pointerleave', hidePreview);
 }
 
 /* ---------- copy buttons ---------- */
@@ -775,3 +825,14 @@ if (finePointer) {
 // refresh pinned sections once images and fonts settle
 addEventListener('load', () => ScrollTrigger.refresh());
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+/* ---------- v2: particles scatter as the hero scrolls away ---------- */
+if (particleName) {
+  ScrollTrigger.create({
+    trigger: hero, start: 'top top', end: 'bottom top',
+    onUpdate: (self) => particleName.setScatter(self.progress),
+  });
+}
+
+/* ---------- shared with the v2 extras ---------- */
+export { ribbon, lenis, rain, scrollVel, switchTheme, V2, reduced, finePointer, isMobile, asset };

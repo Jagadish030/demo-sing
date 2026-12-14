@@ -3,7 +3,7 @@
 // Dream: soft water ripple. Neon: ripple plus a red/blue colour split.
 import {
   WebGLRenderer, Scene, OrthographicCamera, PlaneGeometry, ShaderMaterial, Mesh,
-  TextureLoader, Vector2, Vector4, SRGBColorSpace, LinearFilter,
+  TextureLoader, Vector2, Vector4, NoColorSpace, LinearFilter,
 } from 'three';
 
 const vertex = /* glsl */ `
@@ -80,6 +80,7 @@ export function createLiquid(strip, items, { reduced = false } = {}) {
   const loader = new TextureLoader();
   const geo = new PlaneGeometry(1, 1, 1, 1);
 
+  let enabled = true;
   const planes = items.map((it) => {
     const img = it.querySelector('img');
     const mat = new ShaderMaterial({
@@ -91,11 +92,13 @@ export function createLiquid(strip, items, { reduced = false } = {}) {
       },
     });
     loader.load(img.currentSrc || img.src, (tex) => {
-      tex.colorSpace = SRGBColorSpace;
+      // keep the photo's own colours: the shader writes them straight to the screen
+      tex.colorSpace = NoColorSpace;
       tex.minFilter = LinearFilter;
       mat.uniforms.uTex.value = tex;
       mat.uniforms.uImg.value.set(tex.image.width, tex.image.height);
-      it.classList.add('is-liquid');
+      // only hand the card over to the liquid layer while that layer is switched on
+      if (enabled) it.classList.add('is-liquid');
     });
     const mesh = new Mesh(geo, mat);
     mesh.visible = false;
@@ -103,7 +106,7 @@ export function createLiquid(strip, items, { reduced = false } = {}) {
     return { it, box: it.querySelector('.g-item__img'), mesh, mat, hover: 0, mouse: new Vector2(-2, -2) };
   });
 
-  let W = 0, H = 0, enabled = true, theme = 0, themeT = 0;
+  let W = 0, H = 0, theme = 0, themeT = 0;
   const pointer = { x: -9999, y: -9999, inside: false };
 
   function size() {
